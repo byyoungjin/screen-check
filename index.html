@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>화면 크기 확인</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:100%;height:100%;overflow:hidden;background:#000;color:#fff;font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+  #frame{position:fixed;inset:0;border:6px solid #ff3b30}
+  .tick{position:fixed;left:0;height:2px;background:#ffd60a}
+  .tick span{position:absolute;left:14px;top:-0.6em;font-weight:800;color:#ffd60a;font-variant-numeric:tabular-nums;line-height:1}
+  .tickR{position:fixed;right:0;height:2px;background:#30d158}
+  .tickR span{position:absolute;right:14px;top:-0.6em;font-weight:800;color:#30d158;font-variant-numeric:tabular-nums;line-height:1}
+  .htick{position:fixed;top:0;width:2px;background:#64d2ff}
+  .htick span{position:absolute;top:14px;left:6px;font-weight:800;color:#64d2ff;font-variant-numeric:tabular-nums;line-height:1}
+  .corner{position:fixed;width:64px;height:64px;background:#ff3b30;color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:30px}
+  #c1{left:0;top:0}#c2{right:0;top:0}#c3{left:0;bottom:0}#c4{right:0;bottom:0}
+  #info{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;width:86%}
+  #info .big{font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums}
+  #info .mid{font-weight:700;margin-top:.6em;line-height:1.35;color:#d1d1d6}
+  #info .ask{margin-top:1.2em;font-weight:700;color:#ffd60a;line-height:1.4}
+  #bottom{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);font-weight:900;color:#ff3b30;white-space:nowrap}
+</style>
+</head>
+<body>
+<div id="frame"></div>
+<div class="corner" id="c1">1</div><div class="corner" id="c2">2</div><div class="corner" id="c3">3</div><div class="corner" id="c4">4</div>
+<div id="ticks"></div>
+<div id="info">
+  <div class="big" id="size"></div>
+  <div class="mid" id="detail"></div>
+  <div class="ask">이 화면을 전체 화면으로 띄운 뒤<br>화면 전체가 나오게 사진 한 장 찍어 보내 주세요</div>
+</div>
+<div id="bottom"></div>
+<script>
+function draw(){
+  const W=innerWidth,H=innerHeight,dpr=devicePixelRatio||1;
+  const unit=Math.max(12,Math.round(Math.min(W,H)/28));
+  document.querySelectorAll('.corner').forEach(c=>{const s=Math.round(unit*2.6);c.style.width=c.style.height=s+'px';c.style.fontSize=Math.round(unit*1.3)+'px'});
+  const g=(a,b)=>b?g(b,a%b):a, r=g(W,H);
+  const ratio=(W/r)+':'+(H/r);
+  const portrait=H>W;
+  const near=[[9,16],[3,4],[2,3],[10,16],[16,9],[4,3],[3,2],[16,10]].map(([a,b])=>[a,b,Math.abs(W/H-a/b)]).sort((x,y)=>x[2]-y[2])[0];
+  document.getElementById('size').style.fontSize=Math.round(unit*2.4)+'px';
+  document.getElementById('size').textContent=W+' × '+H;
+  document.getElementById('detail').style.fontSize=Math.round(unit*0.95)+'px';
+  document.getElementById('detail').innerHTML=(portrait?'세로 화면':'가로 화면')+' · 비율 약 '+near[0]+':'+near[1]+' ('+ratio+')<br>배율 '+dpr+' → 실제 '+Math.round(W*dpr)+' × '+Math.round(H*dpr)+' 픽셀<br>모니터 '+screen.width+' × '+screen.height;
+  document.querySelector('.ask').style.fontSize=Math.round(unit*0.95)+'px';
+  const b=document.getElementById('bottom');b.style.fontSize=Math.round(unit*1.1)+'px';
+  b.textContent='▼ 맨 아래 · 세로 '+H+' ▼';
+  // 왼쪽(노랑) = 위에서부터 %, 오른쪽(초록) = 위에서부터 px, 위쪽(하늘) = 왼쪽에서부터 %
+  let h='';
+  const fs=Math.round(unit*0.9);
+  for(let p=5;p<=95;p+=5){const y=Math.round(H*p/100);h+=`<div class="tick" style="top:${y}px;width:${p%10?unit:unit*2}px"><span style="font-size:${fs}px;left:${(p%10?unit:unit*2)+6}px">${p}</span></div>`;}
+  const step=H>1600?200:100;
+  for(let y=step;y<H;y+=step){h+=`<div class="tickR" style="top:${y}px;width:${unit}px"><span style="font-size:${fs}px;right:${unit+6}px">${y}</span></div>`;}
+  for(let p=10;p<=90;p+=10){const x=Math.round(W*p/100);h+=`<div class="htick" style="left:${x}px;height:${unit*1.5}px"><span style="font-size:${fs}px;top:${unit*1.5+4}px">${p}</span></div>`;}
+  document.getElementById('ticks').innerHTML=h;
+}
+addEventListener('resize',draw);draw();
+</script>
+</body>
+</html>
